@@ -140,6 +140,178 @@
             font-size: 0.85rem;
         }
 
+        .btn-x2 {
+            background: linear-gradient(135deg, #ff9f43, #ee5a24);
+            color: #fff;
+        }
+
+        .btn-x2:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,159,67,0.4);
+        }
+
+        .btn-freeze {
+            background: linear-gradient(135deg, #54a0ff, #2e86de);
+            color: #fff;
+        }
+
+        .btn-freeze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(84,160,255,0.4);
+        }
+
+        .btn-freeze.frozen {
+            background: linear-gradient(135deg, #a0d2ff, #74b9ff);
+            box-shadow: 0 0 15px rgba(84,160,255,0.6);
+        }
+
+        .player-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .frozen-input {
+            background: rgba(84,160,255,0.3) !important;
+            border: 2px solid #54a0ff !important;
+        }
+
+        .number-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            max-width: 280px;
+            margin-bottom: 10px;
+        }
+
+        .btn-number {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            font-size: 1rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border-radius: 8px;
+        }
+
+        .btn-number:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        .btn-number.selected {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            box-shadow: 0 0 10px rgba(0,255,136,0.5);
+        }
+
+        .btn-number:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .score-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .current-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00d9ff;
+        }
+
+        .bonus-indicator {
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            color: #fff;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            animation: pulse-bonus 1s infinite;
+        }
+
+        @keyframes pulse-bonus {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .cards-count {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #636e72, #2d3436);
+            color: #fff;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+
+        .modifier-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .btn-modifier {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-radius: 6px;
+        }
+
+        .btn-x2 {
+            background: linear-gradient(135deg, #ff9f43, #ee5a24);
+            color: #fff;
+        }
+
+        .btn-x2:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255,159,67,0.4);
+        }
+
+        .btn-plus {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            color: #fff;
+        }
+
+        .btn-plus:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108,92,231,0.4);
+        }
+
+        .btn-modifier:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .player-card-content {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .player-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .player-card-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
         .sort-buttons {
             display: flex;
             gap: 10px;
@@ -426,6 +598,7 @@
         let currentSort = 'default';
         let history = [];
         let gameWinner = null;
+        let frozenPlayers = new Set();
         const WINNING_SCORE = 200;
 
         // Add a new player
@@ -448,6 +621,7 @@
                 name: name,
                 totalScore: 0,
                 currentRoundScore: 0,
+                selectedCards: [],
                 originalIndex: players.length
             });
 
@@ -465,12 +639,68 @@
             }
         }
 
-        // Update current round score for a player
-        function updateRoundScore(id, value) {
-            const player = players.find(p => p.id === id);
-            if (player) {
-                player.currentRoundScore = parseInt(value) || 0;
+        // Toggle card selection for a player
+        function toggleCard(playerId, cardValue) {
+            const player = players.find(p => p.id === playerId);
+            if (!player || frozenPlayers.has(playerId) || gameWinner) return;
+
+            const cardIndex = player.selectedCards.indexOf(cardValue);
+            if (cardIndex > -1) {
+                // Deselect card
+                player.selectedCards.splice(cardIndex, 1);
+            } else {
+                // Select card
+                player.selectedCards.push(cardValue);
             }
+
+            // Calculate score
+            calculatePlayerScore(player);
+            renderPlayers();
+        }
+
+        // Calculate player's current round score based on selected cards
+        function calculatePlayerScore(player) {
+            const baseScore = player.selectedCards.reduce((sum, val) => sum + val, 0);
+            const bonus = player.selectedCards.length >= 7 ? 15 : 0;
+            player.currentRoundScore = baseScore + bonus;
+        }
+
+        // Clear all selected cards for a player
+        function clearCards(playerId) {
+            const player = players.find(p => p.id === playerId);
+            if (!player || frozenPlayers.has(playerId) || gameWinner) return;
+
+            player.selectedCards = [];
+            player.currentRoundScore = 0;
+            renderPlayers();
+        }
+
+        // Multiply player's current round score by 2
+        function multiplyScore(playerId) {
+            const player = players.find(p => p.id === playerId);
+            if (!player || frozenPlayers.has(playerId) || gameWinner) return;
+
+            player.currentRoundScore = player.currentRoundScore * 2;
+            renderPlayers();
+        }
+
+        // Add points to player's current round score
+        function addPoints(playerId, points) {
+            const player = players.find(p => p.id === playerId);
+            if (!player || frozenPlayers.has(playerId) || gameWinner) return;
+
+            player.currentRoundScore += points;
+            renderPlayers();
+        }
+
+        // Toggle freeze state for a player
+        function toggleFreeze(id) {
+            if (frozenPlayers.has(id)) {
+                frozenPlayers.delete(id);
+            } else {
+                frozenPlayers.add(id);
+            }
+            renderPlayers();
         }
 
         // Sort players based on criteria
@@ -533,10 +763,14 @@
                 }
 
                 player.currentRoundScore = 0;
+                player.selectedCards = [];
             });
 
             roundHistory += scores.join(', ');
             history.push(roundHistory);
+
+            // Clear frozen state for next round
+            frozenPlayers.clear();
 
             if (!gameWinner) {
                 currentRound++;
@@ -553,10 +787,12 @@
                 players.forEach(player => {
                     player.totalScore = 0;
                     player.currentRoundScore = 0;
+                    player.selectedCards = [];
                 });
                 currentRound = 1;
                 history = [];
                 gameWinner = null;
+                frozenPlayers.clear();
                 renderPlayers();
                 renderHistory();
                 updateUI();
@@ -586,24 +822,61 @@
                 else if (scoreRank === 2 && player.totalScore > 0) rankClass = 'silver';
                 else if (scoreRank === 3 && player.totalScore > 0) rankClass = 'bronze';
 
+                const isFrozen = frozenPlayers.has(player.id);
+                const hasBonus = player.selectedCards.length >= 7;
+                const baseScore = player.selectedCards.reduce((sum, val) => sum + val, 0);
+
+                // Generate number buttons 0-12
+                const numberButtons = [];
+                for (let i = 0; i <= 12; i++) {
+                    const isSelected = player.selectedCards.includes(i);
+                    numberButtons.push(`
+                        <button class="btn-number ${isSelected ? 'selected' : ''}"
+                                onclick="toggleCard(${player.id}, ${i})"
+                                ${gameWinner || isFrozen ? 'disabled' : ''}>
+                            ${i}
+                        </button>
+                    `);
+                }
+
                 return `
                     <div class="player-card ${isWinner ? 'winner' : ''}">
-                        <div class="player-info">
-                            <div class="player-rank ${rankClass}">${scoreRank}</div>
-                            <span class="player-name">${escapeHtml(player.name)}</span>
-                            ${isWinner ? '<span class="winner-badge">🏆 GANADOR</span>' : ''}
-                        </div>
-                        <div class="player-score">
-                            <div class="current-round-input">
-                                <label style="font-size: 0.85rem; color: #888;">Puntos partida:</label>
-                                <input type="number"
-                                       value="${player.currentRoundScore}"
-                                       onchange="updateRoundScore(${player.id}, this.value)"
-                                       ${gameWinner ? 'disabled' : ''}
-                                       min="0">
+                        <div class="player-card-content">
+                            <div class="player-card-header">
+                                <div class="player-info">
+                                    <div class="player-rank ${rankClass}">${scoreRank}</div>
+                                    <span class="player-name">${escapeHtml(player.name)}</span>
+                                    ${isWinner ? '<span class="winner-badge">🏆 GANADOR</span>' : ''}
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div class="total-score">${player.totalScore} pts</div>
+                                    <button class="btn-danger btn-small" onclick="removePlayer(${player.id})">✕</button>
+                                </div>
                             </div>
-                            <div class="total-score">${player.totalScore} pts</div>
-                            <button class="btn-danger btn-small" onclick="removePlayer(${player.id})">✕</button>
+                            <div class="player-card-body">
+                                <div>
+                                    <div class="number-buttons">
+                                        ${numberButtons.join('')}
+                                    </div>
+                                    <div class="modifier-buttons">
+                                        <button class="btn-modifier btn-x2" onclick="multiplyScore(${player.id})" ${gameWinner || isFrozen ? 'disabled' : ''}>x2</button>
+                                        <button class="btn-modifier btn-plus" onclick="addPoints(${player.id}, 2)" ${gameWinner || isFrozen ? 'disabled' : ''}>+2</button>
+                                        <button class="btn-modifier btn-plus" onclick="addPoints(${player.id}, 4)" ${gameWinner || isFrozen ? 'disabled' : ''}>+4</button>
+                                        <button class="btn-modifier btn-plus" onclick="addPoints(${player.id}, 6)" ${gameWinner || isFrozen ? 'disabled' : ''}>+6</button>
+                                        <button class="btn-modifier btn-plus" onclick="addPoints(${player.id}, 8)" ${gameWinner || isFrozen ? 'disabled' : ''}>+8</button>
+                                        <button class="btn-modifier btn-plus" onclick="addPoints(${player.id}, 10)" ${gameWinner || isFrozen ? 'disabled' : ''}>+10</button>
+                                    </div>
+                                    <div style="display: flex; gap: 5px; align-items: center; margin-top: 5px;">
+                                        <button class="btn-clear btn-small" onclick="clearCards(${player.id})" ${gameWinner || isFrozen ? 'disabled' : ''}>🗑️ Limpiar</button>
+                                        <button class="btn-freeze btn-small ${isFrozen ? 'frozen' : ''}" onclick="toggleFreeze(${player.id})" ${gameWinner ? 'disabled' : ''}>${isFrozen ? '❄️ Frozen' : '🔒 Freeze'}</button>
+                                    </div>
+                                </div>
+                                <div class="score-display">
+                                    <span class="cards-count">${player.selectedCards.length} cartas</span>
+                                    <span class="current-score">${baseScore}${hasBonus ? ' + 15' : ''} = ${player.currentRoundScore}</span>
+                                    ${hasBonus ? '<span class="bonus-indicator">🎉 BONUS +15</span>' : ''}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 `;
