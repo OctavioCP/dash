@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2024 Flip7 Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            color: #00d9ff;
+            font-size: 1.3rem;
+        }
+
+        .setup-section {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 1rem;
+            width: 100%;
+            min-width: 150px;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: 2px solid #00d9ff;
+            background: rgba(255,255,255,0.2);
+        }
+
+        input::placeholder {
+            color: #888;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00d9ff, #0099cc);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,217,255,0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,255,136,0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff4757, #cc3344);
+            color: #fff;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,71,87,0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+        }
+
+        .sort-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .sort-buttons button {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .sort-buttons button.active {
+            box-shadow: 0 0 15px rgba(0,217,255,0.6);
+        }
+
+        .players-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .player-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .player-card:hover {
+            background: rgba(255,255,255,0.12);
+        }
+
+        .player-card.winner {
+            border-color: #ffd700;
+            background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,165,0,0.1));
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(255,215,0,0.3); }
+            50% { box-shadow: 0 0 25px rgba(255,215,0,0.6); }
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .player-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d9ff, #0066cc);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .player-rank.gold {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            color: #000;
+        }
+
+        .player-rank.silver {
+            background: linear-gradient(135deg, #c0c0c0, #808080);
+            color: #000;
+        }
+
+        .player-rank.bronze {
+            background: linear-gradient(135deg, #cd7f32, #8b4513);
+        }
+
+        .player-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .player-score {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .total-score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00ff88;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .winner-badge {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            animation: shine 1.5s infinite;
+        }
+
+        @keyframes shine {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .current-round-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .current-round-input input {
+            width: 80px;
+            text-align: center;
+        }
+
+        .round-info {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0,217,255,0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .round-info span {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00d9ff;
+        }
+
+        .no-players {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+            font-size: 1.1rem;
+        }
+
+        .actions-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,165,0,0.1));
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border: 2px solid #ffd700;
+        }
+
+        .game-over h2 {
+            color: #ffd700;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .game-over p {
+            font-size: 1.3rem;
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .history-item {
+            padding: 10px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .player-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .player-info {
+                flex-direction: column;
+            }
+
+            .sort-buttons button {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 2024 Flip7 Dashboard 🎮 </h1>
+
+        <!-- Game Over Banner -->
+        <div id="gameOverBanner" class="game-over" style="display: none;">
+            <h2>🏆 ¡Tenemos un ganador!</h2>
+            <p id="winnerName"></p>
+        </div>
+
+        <!-- Setup Section -->
+        <div class="card">
+            <h2>⚙️ Configuración de Jugadores</h2>
+            <div class="setup-section">
+                <div class="form-group">
+                    <label>Nombre del jugador</label>
+                    <input type="text" id="playerName" placeholder="Ingresa el nombre">
+                </div>
+                <button class="btn-primary" onclick="addPlayer()">+ Agregar Jugador</button>
+            </div>
+        </div>
+
+        <!-- Round Info -->
+        <div class="card">
+            <div class="round-info">
+                Partida actual: <span id="currentRound">1</span>
+                <br>
+                <small style="color: #888;">Meta: 200 puntos para ganar</small>
+            </div>
+
+            <!-- Sort Buttons -->
+            <div class="sort-buttons">
+                <button class="btn-secondary active" onclick="sortPlayers('default')" id="sortDefault">
+                    📋 Orden Original
+                </button>
+                <button class="btn-secondary" onclick="sortPlayers('alpha')" id="sortAlpha">
+                    🔤 Alfabético
+                </button>
+                <button class="btn-secondary" onclick="sortPlayers('scoreDesc')" id="sortScoreDesc">
+                    ⬇️ Mayor Puntaje
+                </button>
+                <button class="btn-secondary" onclick="sortPlayers('scoreAsc')" id="sortScoreAsc">
+                    ⬆️ Menor Puntaje
+                </button>
+            </div>
+
+            <!-- Players List -->
+            <div class="players-grid" id="playersList">
+                <div class="no-players">
+                    No hay jugadores agregados. ¡Agrega jugadores para comenzar!
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="actions-row" id="actionsRow" style="display: none;">
+                <button class="btn-success" onclick="finishRound()">
+                    ✓ Finalizar Partida y Sumar Puntos
+                </button>
+                <button class="btn-danger" onclick="resetGame()">
+                    🔄 Reiniciar Juego
+                </button>
+            </div>
+        </div>
+
+        <!-- History -->
+        <div class="card" id="historyCard" style="display: none;">
+            <h2>📜 Historial de Partidas</h2>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let players = [];
+        let currentRound = 1;
+        let currentSort = 'default';
+        let history = [];
+        let gameWinner = null;
+        const WINNING_SCORE = 200;
+
+        // Add a new player
+        function addPlayer() {
+            const nameInput = document.getElementById('playerName');
+            const name = nameInput.value.trim();
+
+            if (!name) {
+                alert('Por favor ingresa un nombre para el jugador');
+                return;
+            }
+
+            if (players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+                alert('Ya existe un jugador con ese nombre');
+                return;
+            }
+
+            players.push({
+                id: Date.now(),
+                name: name,
+                totalScore: 0,
+                currentRoundScore: 0,
+                originalIndex: players.length
+            });
+
+            nameInput.value = '';
+            renderPlayers();
+            updateUI();
+        }
+
+        // Remove a player
+        function removePlayer(id) {
+            if (confirm('¿Estás seguro de eliminar este jugador?')) {
+                players = players.filter(p => p.id !== id);
+                renderPlayers();
+                updateUI();
+            }
+        }
+
+        // Update current round score for a player
+        function updateRoundScore(id, value) {
+            const player = players.find(p => p.id === id);
+            if (player) {
+                player.currentRoundScore = parseInt(value) || 0;
+            }
+        }
+
+        // Sort players based on criteria
+        function sortPlayers(criteria) {
+            currentSort = criteria;
+
+            // Update button states
+            document.querySelectorAll('.sort-buttons button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById('sort' + criteria.charAt(0).toUpperCase() + criteria.slice(1)).classList.add('active');
+
+            renderPlayers();
+        }
+
+        // Get sorted players array
+        function getSortedPlayers() {
+            let sorted = [...players];
+
+            switch(currentSort) {
+                case 'alpha':
+                    sorted.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'scoreDesc':
+                    sorted.sort((a, b) => b.totalScore - a.totalScore);
+                    break;
+                case 'scoreAsc':
+                    sorted.sort((a, b) => a.totalScore - b.totalScore);
+                    break;
+                default:
+                    sorted.sort((a, b) => a.originalIndex - b.originalIndex);
+            }
+
+            return sorted;
+        }
+
+        // Finish current round and add scores
+        function finishRound() {
+            if (players.length === 0) {
+                alert('No hay jugadores en el juego');
+                return;
+            }
+
+            if (gameWinner) {
+                alert('El juego ya terminó. Reinicia para jugar de nuevo.');
+                return;
+            }
+
+            // Record history
+            let roundHistory = `Partida ${currentRound}: `;
+            let scores = [];
+
+            players.forEach(player => {
+                scores.push(`${player.name}: +${player.currentRoundScore}`);
+                player.totalScore += player.currentRoundScore;
+
+                // Check for winner
+                if (player.totalScore >= WINNING_SCORE && !gameWinner) {
+                    gameWinner = player;
+                }
+
+                player.currentRoundScore = 0;
+            });
+
+            roundHistory += scores.join(', ');
+            history.push(roundHistory);
+
+            if (!gameWinner) {
+                currentRound++;
+            }
+
+            renderPlayers();
+            renderHistory();
+            updateUI();
+        }
+
+        // Reset the entire game
+        function resetGame() {
+            if (confirm('¿Estás seguro de reiniciar el juego? Se perderán todos los puntajes.')) {
+                players.forEach(player => {
+                    player.totalScore = 0;
+                    player.currentRoundScore = 0;
+                });
+                currentRound = 1;
+                history = [];
+                gameWinner = null;
+                renderPlayers();
+                renderHistory();
+                updateUI();
+            }
+        }
+
+        // Render players list
+        function renderPlayers() {
+            const container = document.getElementById('playersList');
+
+            if (players.length === 0) {
+                container.innerHTML = '<div class="no-players">No hay jugadores agregados. ¡Agrega jugadores para comenzar!</div>';
+                return;
+            }
+
+            const sorted = getSortedPlayers();
+
+            // Get rankings by score for medal display
+            const byScore = [...players].sort((a, b) => b.totalScore - a.totalScore);
+
+            container.innerHTML = sorted.map((player, index) => {
+                const scoreRank = byScore.findIndex(p => p.id === player.id) + 1;
+                const isWinner = player.totalScore >= WINNING_SCORE;
+
+                let rankClass = '';
+                if (scoreRank === 1 && player.totalScore > 0) rankClass = 'gold';
+                else if (scoreRank === 2 && player.totalScore > 0) rankClass = 'silver';
+                else if (scoreRank === 3 && player.totalScore > 0) rankClass = 'bronze';
+
+                return `
+                    <div class="player-card ${isWinner ? 'winner' : ''}">
+                        <div class="player-info">
+                            <div class="player-rank ${rankClass}">${scoreRank}</div>
+                            <span class="player-name">${escapeHtml(player.name)}</span>
+                            ${isWinner ? '<span class="winner-badge">🏆 GANADOR</span>' : ''}
+                        </div>
+                        <div class="player-score">
+                            <div class="current-round-input">
+                                <label style="font-size: 0.85rem; color: #888;">Puntos partida:</label>
+                                <input type="number"
+                                       value="${player.currentRoundScore}"
+                                       onchange="updateRoundScore(${player.id}, this.value)"
+                                       ${gameWinner ? 'disabled' : ''}
+                                       min="0">
+                            </div>
+                            <div class="total-score">${player.totalScore} pts</div>
+                            <button class="btn-danger btn-small" onclick="removePlayer(${player.id})">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render history
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            const card = document.getElementById('historyCard');
+
+            if (history.length === 0) {
+                card.style.display = 'none';
+                return;
+            }
+
+            card.style.display = 'block';
+            container.innerHTML = history.map(h => `<div class="history-item">${escapeHtml(h)}</div>`).join('');
+        }
+
+        // Update UI elements
+        function updateUI() {
+            document.getElementById('currentRound').textContent = currentRound;
+            document.getElementById('actionsRow').style.display = players.length > 0 ? 'flex' : 'none';
+
+            // Show/hide game over banner
+            const banner = document.getElementById('gameOverBanner');
+            if (gameWinner) {
+                banner.style.display = 'block';
+                document.getElementById('winnerName').textContent =
+                    `¡${gameWinner.name} ha ganado con ${gameWinner.totalScore} puntos!`;
+            } else {
+                banner.style.display = 'none';
+            }
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Handle Enter key on player name input
+        document.getElementById('playerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addPlayer();
+            }
+        });
+
+        // Initial render
+        renderPlayers();
+        updateUI();
+    </script>
+</body>
+</html>
